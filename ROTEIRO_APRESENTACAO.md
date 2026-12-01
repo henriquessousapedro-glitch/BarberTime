@@ -27,9 +27,9 @@
 
 ## 5. Testes e qualidade (50 s)
 
-“Criei testes unitários e de integração usando JUnit, incluindo simulações HTTP reais. Eles validam cadastro, conflitos, cancelamentos, persistência e entradas inválidas. Medi a cobertura usando JaCoCo.”
+“Criei testes unitários e de integração com JUnit. Eles verificam regras de horário, cadastro, cancelamento, persistência e requisições HTTP. O relatório JaCoCo registrou 88% de cobertura de instruções e 84% de decisões, acima da meta do professor.”
 
-**Aqui diga o número e o percentual reais mostrados pelo Maven e JaCoCo; não use números não verificados.**
+**Resultado confirmado no JaCoCo enviado:** 88% de instruções e 84% de ramos. **Confirme no Maven** quantos dos 64 testes definidos executaram e passaram antes de citar o total em voz alta.
 
 ## 6. Dificuldades, soluções e encerramento (40 s)
 

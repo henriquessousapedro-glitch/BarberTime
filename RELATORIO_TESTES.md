@@ -1,45 +1,68 @@
-# BarberTime — Relatório de testes (Etapas IV e V)
+# BarberTime — Relatório de testes (Projetos IV e V)
 
 **Aluno:** Pedro Henrique da Silva Sousa  
-**Framework:** JUnit 5 | **Cobertura:** JaCoCo 0.8.13
+**Disciplina:** Engenharia de Software II — UNIFAN  
+**Framework:** JUnit 5  
+**Cobertura:** JaCoCo 0.8.13
 
-## 1. Evidência já obtida antes da atualização
+## 1. Evidências observadas
 
-- **10 testes aprovados** no IntelliJ, conforme resultado informado pelo aluno.
-- **Cobertura JaCoCo original:** 28% de instruções e 25% de ramos, conforme captura enviada.
-- A maior lacuna estava em `br.com.barbertime.web`, que tinha **0%** de instruções cobertas.
+| Indicador | Antes | Após a ampliação |
+|---|---:|---:|
+| Cobertura de instruções, total | 28% | **88%** |
+| Cobertura de ramos/decisões, total | 25% | **84%** |
+| Número de métodos com `@Test` nos seis arquivos de teste | 10 | **64 definidos no código** |
+| Quantidade final efetivamente executada/aprovada no computador | 10 confirmados anteriormente | **A confirmar pelo Maven Surefire** |
 
-## 2. Ampliação do plano de testes
+**Origem:** prints JaCoCo compartilhados pelo aluno (antes e depois). A diferença nas instruções é de **60 pontos percentuais**, e a meta da rubrica (mais de 80%) foi superada. O relatório de cobertura **não informa quantos testes passaram**.
 
-Foram acrescentados testes de integração HTTP utilizando servidor local em porta aleatória e dados temporários, além de testes adicionais de classes Java, regras de negócio e persistência:
+## 2. Cobertura por pacote (JaCoCo mais recente)
 
-- Página inicial, `index.html`, favicon e rotas não encontradas;
-- Consulta de dados, cadastro de cliente e validações dos campos;
-- Agendamento, conflito, uso de barbeiro diferente, horário inválido e IDs inválidos;
-- Cancelamento, recancelamento e liberação de horário;
-- Recuperação de cliente e reserva após reiniciar o servidor;
-- Falhas de arquivo, versão inválida, contagens incorretas e referências ausentes;
-- Construtores, getters/setters e regras de restauração dos IDs.
+| Pacote | Instruções | Ramos |
+|---|---:|---:|
+| `br.com.barbertime.web` | 93% | 84% |
+| `br.com.barbertime.persistence` | 93% | 90% |
+| `br.com.barbertime.service` | 100% | 86% |
+| `br.com.barbertime.model` | 100% | não aplicável |
+| `br.com.barbertime` (App de demonstração) | 0% | 0% |
+| **Total** | **88%** | **84%** |
 
-## 3. Como preencher o resultado final
+## 3. Escopo dos testes
 
-No IntelliJ, execute **Maven → Lifecycle → verify**. Confira o texto `Tests run` e `BUILD SUCCESS`. Depois abra `target/site/jacoco/index.html`.
+Os seis arquivos de testes contêm 64 métodos com `@Test` na versão fornecida: 8 testes iniciais da agenda, 2 de persistência, 34 HTTP, 5 de modelo, 8 de revisão da agenda e 7 de revisão da persistência. Eles verificam cadastro, validações, conflito de horário, cancelamento, comportamento HTTP, recuperação de arquivo após reiniciar e situações inválidas. O número de testes definidos **não garante** que todos foram executados em uma execução específica.
 
-| Indicador | Antes | Depois (preencher após executar) |
-|---|---:|---|
-| Testes executados | 10 | ______ |
-| Falhas | 0, segundo o aluno | ______ |
-| Erros | 0, segundo o aluno | ______ |
-| Cobertura de instruções (Total) | 28% | ______% |
-| Cobertura de ramos (Total) | 25% | ______% |
+## 4. Confirmar o total no IntelliJ (Maven → Lifecycle → verify)
 
-**Não confundir:** ter 100% dos testes aprovados não quer dizer 100% de cobertura. Para a faixa Excelente, a rubrica pede **mais de 80% de cobertura** (não apenas 80%). Se o novo relatório ficar abaixo disso, adicionar novos testes até superar a meta.
+No terminal PowerShell do IntelliJ, após a execução, cole:
 
-## 4. Evidências para anexar
+```powershell
+$arquivos = Get-ChildItem '.\target\surefire-reports\TEST-*.xml' -ErrorAction Stop
+$t = 0; $f = 0; $e = 0; $i = 0
+foreach ($arquivo in $arquivos) {
+  [xml]$xml = Get-Content -LiteralPath $arquivo.FullName
+  $t += [int]$xml.testsuite.tests
+  $f += [int]$xml.testsuite.failures
+  $e += [int]$xml.testsuite.errors
+  $i += [int]$xml.testsuite.skipped
+}
+"Executados: $t | Falhas: $f | Erros: $e | Ignorados: $i"
+```
 
-1. Print do terminal do Maven com total de testes e `BUILD SUCCESS`;
-2. Print do relatório JaCoCo mostrando a linha **Total**;
-3. Print do navegador exibindo cadastro e agendamento;
-4. Evidência da persistência após reinício do servidor.
+**Registre aqui o resultado real:**
 
-**Atenção:** este arquivo é um modelo de relatório já contextualizado, mas a cobertura final **não está preenchida** porque depende da execução atualizada no computador do aluno.
+- Executados: __________
+- Falhas: __________
+- Erros: __________
+- Ignorados: __________
+- Build: `BUILD SUCCESS` [ ] sim [ ] não
+- Data e commit analisado: __________ / `03c67ff` (confirmar HEAD antes da entrega)
+
+## 5. Prints para o relatório final
+
+- Terminal com `Tests run`, `Failures`, `Errors`, `Skipped` e `BUILD SUCCESS`;
+- Página `target/site/jacoco/index.html` com a linha Total (88% / 84%);
+- Tela real de clientes e agendamentos (não somente o Figma);
+- Demonstração do bloqueio de conflito;
+- Persistência do mesmo cliente e agendamento antes/depois de reiniciar.
+
+**Nota metodológica:** testes aprovados e cobertura são indicadores diferentes; nenhum percentual de cobertura garante, sozinho, ausência de defeitos.

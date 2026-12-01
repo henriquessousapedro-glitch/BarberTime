@@ -4,11 +4,11 @@
 
 - [ ] Rodar **Maven → Lifecycle → verify** e confirmar `BUILD SUCCESS`.
 - [ ] Fotografar ou capturar número real de testes aprovados no terminal.
-- [ ] Conferir `target/site/jacoco/index.html`; para Excelente, buscar **mais de 80%** no Total (Instructions).
+- [x] Conferir `target/site/jacoco/index.html`: print fornecido comprova **88%** em instruções e **84%** em ramos.
 - [ ] Executar o site e confirmar cadastro, agendamento, bloqueio de conflito e cancelamento.
 - [ ] Confirmar que cliente **e agendamento** continuam depois de reiniciar o servidor.
 - [ ] Conferir `README.md`, `DOCUMENTACAO.md`, `MANUAL_USUARIO.md`, `RELATORIO_TESTES.md` e `REVISAO_CODIGO.md`.
-- [ ] Registrar revisão cruzada real com equipe/professor (se exigida), incluindo evidência ou pull request.
+- [ ] Registrar revisão cruzada real com equipe/professor (exigida pela rubrica), usando `REVISAO_CRUZADA_REGISTRO.md` e anexando evidência ou pull request.
 - [ ] Salvar prints do navegador, do IntelliJ, do Maven e do JaCoCo.
 - [ ] Revisar `git status` e confirmar que `data/`, `target/` e configurações pessoais não foram incluídos.
 - [ ] Fazer commit e push da versão validada.
@@ -20,7 +20,7 @@
 
 ```powershell
 git status
-git add README.md DOCUMENTACAO.md MANUAL_USUARIO.md REVISAO_CODIGO.md RELATORIO_TESTES.md ROTEIRO_APRESENTACAO.md CHECKLIST_ENTREGA.md src/main/java/br/com/barbertime/web/BarberTimeWeb.java src/main/java/br/com/barbertime/model/ src/test/java .gitignore
+git add README.md DOCUMENTACAO.md MANUAL_USUARIO.md REVISAO_CODIGO.md RELATORIO_TESTES.md ROTEIRO_APRESENTACAO.md CHECKLIST_ENTREGA.md REVISAO_CRUZADA_REGISTRO.md AUDITORIA_RESUMO.md src/main/java/br/com/barbertime/web/BarberTimeWeb.java src/main/java/br/com/barbertime/model/ src/test/java .gitignore
 git diff --cached --stat
 git commit -m "Adiciona testes HTTP, revisao e documentacao final"
 git push origin main
