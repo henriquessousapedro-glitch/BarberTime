@@ -34,7 +34,7 @@ Projeto acadêmico de gerenciamento básico de clientes e agendamentos. A versã
 - Abra `target/site/jacoco/index.html`;
 - Leia o percentual **Total > Instructions > Cov.** (não confundir com a taxa de testes aprovados).
 
-**Meta da rubrica:** cobertura superior a 80% e integração sem erros para a classificação Excelente no critério de testes. **A porcentagem só pode ser confirmada executando o JaCoCo na versão instalada.**
+**Meta da rubrica:** cobertura superior a 80% e integração sem erros para a classificação Excelente no critério de testes. **Resultado confirmado no print do JaCoCo enviado em 01/12/2026:** 88% de cobertura de instruções e 84% de ramos no total. O número de testes efetivamente executados deve ser copiado dos relatórios Maven Surefire (não aparece na captura JaCoCo).
 
 ## Arquivos da entrega
 
@@ -46,3 +46,7 @@ Projeto acadêmico de gerenciamento básico de clientes e agendamentos. A versã
 - [`CHECKLIST_ENTREGA.md`](CHECKLIST_ENTREGA.md): entrega no formato exigido pelo professor.
 
 **Código:** https://github.com/henriquessousapedro-glitch/BarberTime
+
+## Revisão técnica e revisão cruzada
+
+Leia `REVISAO_CRUZADA_REGISTRO.md`. A análise técnica preliminar já foi organizada, mas a **revisão cruzada independente ainda precisa de revisor/equipe ou professor**, com data, comentários e evidência. Não confunda revisão assistida com parecer de outra equipe.
