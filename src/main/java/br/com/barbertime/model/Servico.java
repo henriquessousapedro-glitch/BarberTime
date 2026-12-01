@@ -1,6 +1,7 @@
 package br.com.barbertime.model;
 
 import java.math.BigDecimal;
+/** BarberTime - JavaDoc: Descreve o atendimento oferecido, sua duracao e seu preco. */
 
 public class Servico {
 

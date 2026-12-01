@@ -6,6 +6,7 @@ import br.com.barbertime.model.Cliente;
 import br.com.barbertime.model.Servico;
 import br.com.barbertime.model.StatusAgendamento;
 import br.com.barbertime.service.AgendamentoService;
+import br.com.barbertime.persistence.PersistenciaLocal;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
@@ -16,6 +17,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
@@ -24,41 +26,62 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.Executors;
 
 /**
  * Interface web local para demonstrar as regras de negocio do BarberTime.
- * Nao utiliza banco de dados: todos os registros ficam apenas em memoria.
+ * Os dados sao armazenados em arquivo local e recuperados ao reiniciar.
  * O servidor aceita conexoes SOMENTE do proprio computador (127.0.0.1).
  */
 public final class BarberTimeWeb {
     private static final int PORTA = Integer.getInteger("barbertime.port", 8765);
     private final AgendamentoService agenda = new AgendamentoService();
+    private final PersistenciaLocal persistencia;
     private final List<Cliente> clientes = new ArrayList<>();
     private final List<Barbeiro> barbeiros = new ArrayList<>();
     private final List<Servico> servicos = new ArrayList<>();
     private long proximoClienteId = 1;
 
-    private BarberTimeWeb() {
+    private BarberTimeWeb(Path arquivo) throws IOException {
+        persistencia = new PersistenciaLocal(arquivo);
         carregarDadosDeExemplo();
+        if (persistencia.existe()) {
+            PersistenciaLocal.Estado estado = persistencia.carregar(barbeiros, servicos);
+            // Substitui registros de exemplo pelos que foram salvos anteriormente.
+            clientes.clear();
+            clientes.addAll(estado.clientes());
+            agenda.restaurar(estado.agendamentos());
+            proximoClienteId = clientes.stream().mapToLong(c -> c.getId()).max().orElse(0L) + 1;
+        } else {
+            salvarEstado();
+        }
+    }
+
+    private void salvarEstado() throws IOException {
+        persistencia.salvar(clientes, agenda.listar());
     }
 
     public static void main(String[] args) throws IOException {
-        BarberTimeWeb app = new BarberTimeWeb();
-        HttpServer servidor = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORTA), 0);
+        HttpServer servidor = iniciarServidor(Path.of("data", "barbertime.dat"), PORTA);
+        System.out.println("=====================================================");
+        System.out.println("  BARBERTIME | Interface web em execucao");
+        System.out.println("  Abra no navegador: http://localhost:" + PORTA);
+        System.out.println("  Dados salvos em: " + Path.of("data", "barbertime.dat").toAbsolutePath());
+        System.out.println("  Para encerrar, clique no botao Stop do IntelliJ.");
+        System.out.println("=====================================================");
+    }
+
+    /** Inicia o servidor em uma porta especifica; porta 0 e reservada a testes isolados. */
+    public static HttpServer iniciarServidor(Path arquivo, int porta) throws IOException {
+        BarberTimeWeb app = new BarberTimeWeb(arquivo);
+        HttpServer servidor = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), porta), 0);
         servidor.createContext("/api/dados", app::dados);
         servidor.createContext("/api/agendamentos", app::criarAgendamento);
         servidor.createContext("/api/cancelar", app::cancelar);
         servidor.createContext("/api/clientes", app::cadastrarCliente);
         servidor.createContext("/", app::pagina);
-        servidor.setExecutor(Executors.newFixedThreadPool(6));
+        // Executor padrao: suficiente para a demonstracao local e simples de encerrar em testes.
         servidor.start();
-        System.out.println("=====================================================");
-        System.out.println("  BARBERTIME | Interface web em execucao");
-        System.out.println("  Abra no navegador: http://localhost:" + PORTA + "");
-        System.out.println("  Os dados desta demonstracao ficam apenas em memoria.");
-        System.out.println("  Para encerrar, clique no botao Stop do IntelliJ.");
-        System.out.println("=====================================================");
+        return servidor;
     }
 
     private void carregarDadosDeExemplo() {
@@ -143,6 +166,7 @@ public final class BarberTimeWeb {
             LocalDateTime inicio = LocalDateTime.parse(obrigatorio(f, "dataHora"));
             if (c == null || b == null || s == null) { throw new IllegalArgumentException("Selecione cliente, barbeiro e servico validos"); }
             Agendamento novo = agenda.criar(c, b, s, inicio);
+            salvarEstado();
             json(ex, 201, "{\"ok\":true,\"mensagem\":\"Agendamento confirmado!\",\"id\":" + novo.getId() + "}");
         } catch (IllegalArgumentException | DateTimeParseException e) {
             erro(ex, 400, e.getMessage() == null ? "Dados invalidos" : e.getMessage());
@@ -154,6 +178,7 @@ public final class BarberTimeWeb {
         try {
             long id = id(formulario(ex), "id");
             if (!agenda.cancelar(id)) { erro(ex, 400, "Reserva nao encontrada ou ja finalizada"); return; }
+            salvarEstado();
             json(ex, 200, "{\"ok\":true,\"mensagem\":\"Reserva cancelada. Horario liberado!\"}");
         } catch (IllegalArgumentException e) { erro(ex, 400, e.getMessage()); }
     }
@@ -169,6 +194,7 @@ public final class BarberTimeWeb {
             }
             Cliente novo = new Cliente(proximoClienteId++, nome, telefone);
             clientes.add(novo);
+            salvarEstado();
             json(ex, 201, "{\"ok\":true,\"mensagem\":\"Cliente cadastrado com sucesso!\"}");
         } catch (IllegalArgumentException e) { erro(ex, 400, e.getMessage()); }
     }

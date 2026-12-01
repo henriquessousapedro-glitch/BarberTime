@@ -1,6 +1,7 @@
 package br.com.barbertime.model;
 
 import java.time.LocalDateTime;
+/** BarberTime - JavaDoc: Relaciona cliente, profissional, servico, horario e status. */
 
 public class Agendamento {
 

@@ -97,4 +97,24 @@ public class AgendamentoService {
     public List<Agendamento> listar() {
         return List.copyOf(agendamentos);
     }
+
+    /** Recupera registros salvos e ajusta a numeracao para evitar IDs repetidos. */
+    public void restaurar(List<Agendamento> registros) {
+        Objects.requireNonNull(registros, "Registros obrigatorios");
+        long maiorId = 0;
+        java.util.Set<Long> ids = new java.util.HashSet<>();
+        for (Agendamento a : registros) {
+            if (a == null || a.getId() == null || a.getId() < 1 ||
+                    a.getCliente() == null || a.getBarbeiro() == null ||
+                    a.getServico() == null || a.getDataHora() == null || a.getStatus() == null ||
+                    !ids.add(a.getId())) {
+                throw new IllegalArgumentException("Registros salvos invalidos ou com IDs repetidos");
+            }
+            maiorId = Math.max(maiorId, a.getId());
+        }
+        agendamentos.clear();
+        agendamentos.addAll(registros);
+        proximoId = maiorId + 1;
+    }
+
 }

@@ -1,0 +1,21 @@
+BARBERTIME — FINALIZACAO AUTOMATIZADA (IV e V)
+
+Aluno: Pedro Henrique da Silva Sousa
+
+INSTALACAO MAIS SIMPLES:
+1. Pare o servidor BarberTime no IntelliJ (botao Stop).
+2. Coloque Instalar_BarberTime_Finalizacao.ps1 na pasta Downloads.
+3. Abra o terminal do IntelliJ na pasta onde esta pom.xml.
+4. Execute:
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\Instalar_BarberTime_Finalizacao.ps1"
+5. No IntelliJ: Maven > Reload All Maven Projects > Lifecycle > verify.
+6. Abra target/site/jacoco/index.html e veja a cobertura Total/Instructions.
+7. Abra BarberTimeWeb.java e execute; teste http://localhost:8765.
+8. Depois de conferir, siga o CHECKLIST_ENTREGA.md.
+
+O instalador faz backup dos arquivos alterados na pasta ao lado do projeto.
+Nao sobrescreve dados/barbertime.dat, modelos Java ou pom.xml.
+Ele acrescenta JavaDoc de classe (sem mudar logica) nas classes model que nao tem.
+
+IMPORTANTE: nao prometa >80% de cobertura antes de medir no JaCoCo.
+A revisao cruzada da rubrica exige evidencias de outra equipe ou professor.

@@ -1,4 +1,5 @@
 package br.com.barbertime.model;
+/** BarberTime - JavaDoc: Representa o profissional que realiza um atendimento. */
 
 public class Barbeiro {
 

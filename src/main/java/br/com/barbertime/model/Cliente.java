@@ -1,4 +1,5 @@
 package br.com.barbertime.model;
+/** BarberTime - JavaDoc: Representa um cliente, com identificador, nome e telefone. */
 
 public class Cliente {
 
